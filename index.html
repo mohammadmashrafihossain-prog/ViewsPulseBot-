@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ViewsPulse Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --border: #334155;
+      --success: #22c55e;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 460px;
+      margin: 0 auto;
+    }
+
+    .header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .header h1 {
+      margin: 0 0 6px;
+      font-size: 20px;
+    }
+
+    .header p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    .chips {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      padding: 8px 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .chip:hover {
+      border-color: var(--accent);
+    }
+
+    .summary {
+      background: #0f172a;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 13px;
+      line-height: 1.6;
+      margin-bottom: 14px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .msg {
+      margin-top: 10px;
+      font-size: 13px;
+      min-height: 18px;
+    }
+
+    .error {
+      color: var(--danger);
+    }
+
+    .ok {
+      color: var(--success);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🚀 ViewsPulse Mini App</h1>
+      <p id="userGreeting">টেলিগ্রাম পোস্টের লিংক ও কোয়ান্টিটি দিয়ে অর্ডার পাঠান।</p>
+    </div>
+
+    <div class="card">
+      <div class="field">
+        <label for="serviceType">সার্ভিস নির্বাচন করুন</label>
+        <select id="serviceType">
+          <option value="views">👁️ Instant Views</option>
+          <option value="reactions">🎭 Instant Reactions</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="postLink">টেলিগ্রাম পোস্ট লিংক (https://t.me/...)</label>
+        <input id="postLink" type="url" placeholder="https://t.me/channel_name/123" />
+      </div>
+
+      <div class="field">
+        <label for="qtyInput">কোয়ান্টিটি (সংখ্যা)</label>
+        <input id="qtyInput" type="number" min="1" step="1" value="100" />
+        <div class="chips">
+          <button type="button" class="chip" data-qty="50">50</button>
+          <button type="button" class="chip" data-qty="100">100</button>
+          <button type="button" class="chip" data-qty="500">500</button>
+          <button type="button" class="chip" data-qty="1000">1000</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="summary" id="previewBox">
+      <div><strong>সার্ভিস:</strong> <span id="prevService">Instant Views</span></div>
+      <div><strong>কোয়ান্টিটি:</strong> <span id="prevQty">100</span></div>
+      <div><strong>লিংক:</strong> <span id="prevLink">সেট করা হয়নি</span></div>
+    </div>
+
+    <button type="button" class="btn" id="sendBtn">📤 বটে অর্ডার পাঠান</button>
+    <div class="msg" id="statusMsg"></div>
+  </div>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      const u = tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+      if (u && u.first_name) {
+        document.getElementById("userGreeting").textContent =
+          `স্বাগতম, ${u.first_name}! নিচে আপনার অর্ডারের তথ্য দিন।`;
+      }
+    }
+
+    const serviceEl = document.getElementById("serviceType");
+    const linkEl = document.getElementById("postLink");
+    const qtyEl = document.getElementById("qtyInput");
+    const statusEl = document.getElementById("statusMsg");
+
+    function updatePreview() {
+      const sVal = serviceEl.value;
+      const qVal = parseInt(qtyEl.value, 10) || 0;
+      const lVal = linkEl.value.trim();
+
+      document.getElementById("prevService").textContent =
+        sVal === "views" ? "Instant Views" : "Instant Reactions";
+      document.getElementById("prevQty").textContent = String(qVal);
+      document.getElementById("prevLink").textContent = lVal || "সেট করা হয়নি";
+    }
+
+    serviceEl.addEventListener("change", updatePreview);
+    linkEl.addEventListener("input", updatePreview);
+    qtyEl.addEventListener("input", updatePreview);
+
+    document.querySelectorAll(".chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        qtyEl.value = btn.getAttribute("data-qty");
+        updatePreview();
+      });
+    });
+
+    document.getElementById("sendBtn").addEventListener("click", () => {
+      statusEl.className = "msg";
+      statusEl.textContent = "";
+
+      const service = serviceEl.value;
+      const link = linkEl.value.trim();
+      const qty = parseInt(qtyEl.value, 10);
+
+      if (!link || (!link.startsWith("https://") && !link.startsWith("http://"))) {
+        statusEl.className = "msg error";
+        statusEl.textContent = "সঠিক https:// পোস্ট লিংক দিন।";
+        return;
+      }
+
+      if (!qty || qty <= 0) {
+        statusEl.className = "msg error";
+        statusEl.textContent = "সঠিক কোয়ান্টিটি (১ বা তার বেশি) লিখুন।";
+        return;
+      }
+
+      const payload = JSON.stringify({
+        source: "viewspulse_mini_app",
+        service: service,
+        link: link,
+        qty: qty
+      });
+
+      if (!tg || typeof tg.sendData !== "function") {
+        statusEl.className = "msg error";
+        statusEl.textContent = "Telegram অ্যাপের ভেতর থেকে বাটন দিয়ে ওপেন করুন।";
+        return;
+      }
+
+      statusEl.className = "msg ok";
+      statusEl.textContent = "বটে ডেটা পাঠানো হচ্ছে...";
+      tg.sendData(payload);
+    });
+
+    updatePreview();
+  </script>
+</body>
+</html>
