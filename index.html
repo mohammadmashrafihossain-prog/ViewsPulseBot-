@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ViewsPulse — Telegram Mini App</title>
+  <title>ViewsPulse Studio</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
@@ -15,9 +15,6 @@
       --muted: #94a3b8;
       --primary: #3b82f6;
       --primary-2: #6366f1;
-      --success: #22c55e;
-      --warning: #f59e0b;
-      --danger: #ef4444;
     }
 
     * {
@@ -29,8 +26,8 @@
       margin: 0;
       padding: 16px;
       background:
-        radial-gradient(circle at top right, rgba(99, 102, 241, 0.16), transparent 45%),
-        radial-gradient(circle at top left, rgba(59, 130, 246, 0.16), transparent 45%),
+        radial-gradient(circle at top right, rgba(99, 102, 241, 0.18), transparent 45%),
+        radial-gradient(circle at top left, rgba(59, 130, 246, 0.18), transparent 45%),
         var(--bg);
       color: var(--text);
       min-height: 100vh;
@@ -47,12 +44,11 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      background: linear-gradient(135deg, rgba(30, 41, 59, 0.92), rgba(15, 23, 42, 0.95));
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.92), rgba(15, 23, 42, 0.96));
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 14px 16px;
       margin-bottom: 14px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
     }
 
     .brand {
@@ -62,33 +58,38 @@
       min-width: 0;
     }
 
-    .logo-badge {
-      width: 44px;
-      height: 44px;
-      border-radius: 13px;
+    .logo-box {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
       background: linear-gradient(135deg, var(--primary), var(--primary-2));
       display: flex;
       align-items: center;
       justify-content: center;
       font-weight: 800;
       font-size: 16px;
-      letter-spacing: 0.5px;
       color: #fff;
       flex-shrink: 0;
-      box-shadow: 0 6px 18px rgba(59, 130, 246, 0.35);
+      overflow: hidden;
+    }
+
+    .logo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
     .brand-title {
       font-size: 17px;
       font-weight: 700;
       margin: 0;
-      line-height: 1.25;
     }
 
     .brand-sub {
       font-size: 12px;
       color: var(--muted);
-      margin-top: 2px;
+      margin-top: 3px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -96,7 +97,7 @@
 
     .status-pill {
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
       padding: 6px 10px;
       border-radius: 999px;
       background: rgba(34, 197, 94, 0.14);
@@ -107,7 +108,7 @@
 
     .stats-grid {
       display: grid;
-      grid-template-columns: 1.25fr 1fr;
+      grid-template-columns: 1fr 1fr;
       gap: 10px;
       margin-bottom: 14px;
     }
@@ -126,9 +127,8 @@
     }
 
     .stat-value {
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 700;
-      color: var(--text);
     }
 
     .stat-note {
@@ -143,14 +143,12 @@
       border-radius: 18px;
       padding: 16px;
       margin-bottom: 14px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
     }
 
     .section-title {
       font-size: 14px;
       font-weight: 700;
       margin: 0 0 14px;
-      color: #e2e8f0;
     }
 
     .field {
@@ -178,12 +176,10 @@
       color: var(--text);
       font-size: 14px;
       outline: none;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     input:focus, select:focus {
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
     }
 
     .chips {
@@ -202,11 +198,10 @@
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.15s ease;
     }
 
-    .chip:hover, .chip.active {
-      background: rgba(59, 130, 246, 0.2);
+    .chip.active {
+      background: rgba(59, 130, 246, 0.22);
       border-color: var(--primary);
       color: #fff;
     }
@@ -238,7 +233,6 @@
 
     .summary-val {
       font-weight: 600;
-      color: var(--text);
       max-width: 65%;
       text-align: right;
       word-break: break-all;
@@ -254,19 +248,12 @@
       font-size: 15px;
       font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 10px 24px rgba(59, 130, 246, 0.35);
-      transition: transform 0.12s ease, opacity 0.2s ease;
-    }
-
-    .submit-btn:active {
-      transform: scale(0.99);
     }
 
     .feedback {
       margin-top: 10px;
       font-size: 13px;
       min-height: 18px;
-      line-height: 1.4;
     }
 
     .feedback.err {
@@ -282,10 +269,10 @@
   <div class="app">
     <div class="topbar">
       <div class="brand">
-        <div class="logo-badge">VP</div>
+        <div class="logo-box" id="logoBox">VP</div>
         <div style="min-width:0;">
           <h1 class="brand-title">ViewsPulse Studio</h1>
-          <div class="brand-sub" id="profileSub">Profile: Guest User</div>
+          <div class="brand-sub" id="profileSub">Profile: Telegram User</div>
         </div>
       </div>
       <div class="status-pill">ONLINE</div>
@@ -294,13 +281,13 @@
     <div class="stats-grid">
       <div class="stat-card">
         <div class="stat-label">Account Balance</div>
-        <div class="stat-value" id="balanceVal">N/A</div>
-        <div class="stat-note" id="balanceNote">Pass ?bal= in button URL</div>
+        <div class="stat-value" id="balanceVal">Synced in Bot</div>
+        <div class="stat-note" id="balanceNote">Checked on order submit</div>
       </div>
       <div class="stat-card">
         <div class="stat-label">Views Rate</div>
-        <div class="stat-value" id="rateVal">10 / 1K</div>
-        <div class="stat-note">Credits per 1,000 views</div>
+        <div class="stat-value" id="rateVal">1000 / 1K</div>
+        <div class="stat-note">1000 points = 1000 views</div>
       </div>
     </div>
 
@@ -322,12 +309,12 @@
 
       <div class="field">
         <label for="qtyInput">Quantity</label>
-        <input id="qtyInput" type="number" min="1" step="1" value="100" />
+        <input id="qtyInput" type="number" min="1" step="1" value="1000" />
         <div class="chips">
-          <button type="button" class="chip" data-qty="50">50</button>
-          <button type="button" class="chip active" data-qty="100">100</button>
+          <button type="button" class="chip" data-qty="100">100</button>
           <button type="button" class="chip" data-qty="500">500</button>
-          <button type="button" class="chip" data-qty="1000">1000</button>
+          <button type="button" class="chip active" data-qty="1000">1000</button>
+          <button type="button" class="chip" data-qty="5000">5000</button>
         </div>
       </div>
     </div>
@@ -335,7 +322,7 @@
     <div class="summary-box">
       <div class="summary-row">
         <span class="summary-key">User</span>
-        <span class="summary-val" id="sumUser">Guest User</span>
+        <span class="summary-val" id="sumUser">Telegram User</span>
       </div>
       <div class="summary-row">
         <span class="summary-key">Service</span>
@@ -343,11 +330,11 @@
       </div>
       <div class="summary-row">
         <span class="summary-key">Quantity</span>
-        <span class="summary-val" id="sumQty">100</span>
+        <span class="summary-val" id="sumQty">1000</span>
       </div>
       <div class="summary-row">
         <span class="summary-key">Est. Views Cost</span>
-        <span class="summary-val" id="sumCost">1</span>
+        <span class="summary-val" id="sumCost">1000 points</span>
       </div>
       <div class="summary-row">
         <span class="summary-key">Post Link</span>
@@ -366,26 +353,31 @@
       tg.expand();
     }
 
-    const params = new URLSearchParams(window.location.search);
-    const balParam = params.get("bal");
-    const rateParam = parseFloat(params.get("rate1k"));
-    const rate1k = !isNaN(rateParam) && rateParam > 0 ? rateParam : 10;
+    const RATE_1K = 1000;
+    let displayName = "Telegram User";
 
-    let displayName = "Guest User";
     if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
       const u = tg.initDataUnsafe.user;
       const fullName = [u.first_name, u.last_name].filter(Boolean).join(" ").trim();
       displayName = fullName || (u.username ? `@${u.username}` : `User #${u.id}`);
+
+      if (u.photo_url) {
+        const logoBox = document.getElementById("logoBox");
+        logoBox.innerHTML = `<img src="${u.photo_url}" alt="Avatar" />`;
+      }
+    }
+
+    const hashStr = window.location.hash ? window.location.hash.replace(/^#/, "") : "";
+    const hashParams = new URLSearchParams(hashStr);
+    const balHash = hashParams.get("bal");
+    if (balHash && balHash.trim() !== "") {
+      document.getElementById("balanceVal").textContent = `${balHash.trim()} pts`;
+      document.getElementById("balanceNote").textContent = "Loaded from session";
     }
 
     document.getElementById("profileSub").textContent = `Profile: ${displayName}`;
     document.getElementById("sumUser").textContent = displayName;
-    document.getElementById("rateVal").textContent = `${rate1k} / 1K`;
-
-    if (balParam !== null && balParam.trim() !== "") {
-      document.getElementById("balanceVal").textContent = balParam.trim();
-      document.getElementById("balanceNote").textContent = "Synced from bot link";
-    }
+    document.getElementById("rateVal").textContent = `${RATE_1K} / 1K`;
 
     const serviceEl = document.getElementById("serviceSelect");
     const linkEl = document.getElementById("postLinkInput");
@@ -403,9 +395,9 @@
       document.getElementById("sumLink").textContent = link || "Not set";
 
       if (srv === "views") {
-        const estCost = ((qty / 1000) * rate1k);
+        const cost = (qty / 1000) * RATE_1K;
         document.getElementById("sumCost").textContent =
-          `${Number.isInteger(estCost) ? estCost : estCost.toFixed(2)} credits`;
+          `${Number.isInteger(cost) ? cost : cost.toFixed(2)} points`;
       } else {
         document.getElementById("sumCost").textContent = "Calculated in bot";
       }
