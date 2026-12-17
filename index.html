@@ -1,460 +1,70 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ViewsPulse Studio</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <style>
-    :root {
-      --bg: #070b14;
-      --surface: #0f172a;
-      --surface-2: #162033;
-      --border: rgba(148, 163, 184, 0.16);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --primary: #3b82f6;
-      --primary-2: #6366f1;
-    }
-
-    * {
-      box-sizing: border-box;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-    }
-
-    body {
-      margin: 0;
-      padding: 16px;
-      background:
-        radial-gradient(circle at top right, rgba(99, 102, 241, 0.18), transparent 45%),
-        radial-gradient(circle at top left, rgba(59, 130, 246, 0.18), transparent 45%),
-        var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-    }
-
-    .app {
-      max-width: 460px;
-      margin: 0 auto;
-      padding-bottom: 24px;
-    }
-
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      background: linear-gradient(135deg, rgba(30, 41, 59, 0.92), rgba(15, 23, 42, 0.96));
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 14px 16px;
-      margin-bottom: 14px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 0;
-    }
-
-    .logo-box {
-      width: 46px;
-      height: 46px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, var(--primary), var(--primary-2));
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 16px;
-      color: #fff;
-      flex-shrink: 0;
-      overflow: hidden;
-    }
-
-    .logo-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .brand-title {
-      font-size: 17px;
-      font-weight: 700;
-      margin: 0;
-    }
-
-    .brand-sub {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 3px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .status-pill {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 6px 10px;
-      border-radius: 999px;
-      background: rgba(34, 197, 94, 0.14);
-      color: #4ade80;
-      border: 1px solid rgba(34, 197, 94, 0.28);
-      flex-shrink: 0;
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .stat-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-    }
-
-    .stat-label {
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-
-    .stat-value {
-      font-size: 19px;
-      font-weight: 700;
-    }
-
-    .stat-note {
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 4px;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px;
-      margin-bottom: 14px;
-    }
-
-    .section-title {
-      font-size: 14px;
-      font-weight: 700;
-      margin: 0 0 14px;
-    }
-
-    .field {
-      margin-bottom: 14px;
-    }
-
-    .field:last-child {
-      margin-bottom: 0;
-    }
-
-    label {
-      display: block;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-
-    input, select {
-      width: 100%;
-      padding: 12px 13px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      font-size: 14px;
-      outline: none;
-    }
-
-    input:focus, select:focus {
-      border-color: var(--primary);
-    }
-
-    .chips {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    .chip {
-      padding: 8px 6px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: #e2e8f0;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .chip.active {
-      background: rgba(59, 130, 246, 0.22);
-      border-color: var(--primary);
-      color: #fff;
-    }
-
-    .summary-box {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
-    }
-
-    .summary-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 13px;
-      padding: 5px 0;
-      border-bottom: 1px dashed rgba(148, 163, 184, 0.12);
-    }
-
-    .summary-row:last-child {
-      border-bottom: none;
-    }
-
-    .summary-key {
-      color: var(--muted);
-    }
-
-    .summary-val {
-      font-weight: 600;
-      max-width: 65%;
-      text-align: right;
-      word-break: break-all;
-    }
-
-    .submit-btn {
-      width: 100%;
-      padding: 14px;
-      border: none;
-      border-radius: 14px;
-      background: linear-gradient(135deg, var(--primary), var(--primary-2));
-      color: #fff;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .feedback {
-      margin-top: 10px;
-      font-size: 13px;
-      min-height: 18px;
-    }
-
-    .feedback.err {
-      color: #f87171;
-    }
-
-    .feedback.ok {
-      color: #4ade80;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ViewsPulse</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: -apple-system, Arial, sans-serif; background: var(--tg-theme-bg-color,#fff); color: var(--tg-theme-text-color,#000); padding:16px; }
+  h1 { font-size:22px; margin:4px 0 2px; }
+  .sub { opacity:.65; font-size:14px; margin-bottom:16px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:20px; }
+  button.act { padding:14px; border:0; border-radius:12px; font-size:16px; cursor:pointer; background: var(--tg-theme-button-color,#2481cc); color: var(--tg-theme-button-text-color,#fff); }
+  button.act.secondary { background: var(--tg-theme-secondary-bg-color,#efeff3); color: var(--tg-theme-text-color,#000); }
+  .card { background: var(--tg-theme-secondary-bg-color,#f4f4f5); border-radius:14px; padding:14px; margin-bottom:20px; }
+  label { display:block; font-size:13px; margin:10px 0 4px; opacity:.75; }
+  input { width:100%; padding:12px; border-radius:10px; border:1px solid rgba(0,0,0,.15); font-size:16px; background: var(--tg-theme-bg-color,#fff); color: inherit; }
+  #orderBtn { width:100%; margin-top:14px; padding:14px; border:0; border-radius:12px; font-size:16px; background: var(--tg-theme-button-color,#2481cc); color: var(--tg-theme-button-text-color,#fff); }
+  #hint { font-size:12px; opacity:.6; margin-top:8px; }
+</style>
 </head>
 <body>
-  <div class="app">
-    <div class="topbar">
-      <div class="brand">
-        <div class="logo-box" id="logoBox">VP</div>
-        <div style="min-width:0;">
-          <h1 class="brand-title">ViewsPulse Studio</h1>
-          <div class="brand-sub" id="profileSub">Profile: Telegram User</div>
-        </div>
-      </div>
-      <div class="status-pill">ONLINE</div>
-    </div>
+<h1>🚀 ViewsPulse</h1>
+<div class="sub" id="hello">Welcome</div>
 
-    <div class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-label">Account Balance</div>
-        <div class="stat-value" id="balanceVal">Synced in Bot</div>
-        <div class="stat-note" id="balanceNote">Checked on order submit</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Views Rate</div>
-        <div class="stat-value" id="rateVal">1000 / 1K</div>
-        <div class="stat-note">1000 points = 1000 views</div>
-      </div>
-    </div>
+<div class="grid">
+  <button class="act" onclick="go('Views')">👁️ Instant Views</button>
+  <button class="act" onclick="go('Auto Views')">⚡ Auto Views</button>
+  <button class="act secondary" onclick="go('Reaction')">❤️ Reaction</button>
+  <button class="act secondary" onclick="go('My Channels')">📢 My Channels</button>
+  <button class="act secondary" onclick="go('Daily Bonus')">🎁 Daily Bonus</button>
+  <button class="act secondary" onclick="go('Referral')">🔗 Referral</button>
+  <button class="act secondary" onclick="go('Account')">👤 Account</button>
+  <button class="act secondary" onclick="go('Buy Credit')">💎 Buy Credit</button>
+</div>
 
-    <div class="card">
-      <h2 class="section-title">Place New Order</h2>
+<div class="card">
+  <b>👁️ Quick Views Order</b>
+  <label>Telegram post link</label>
+  <input id="link" type="url" placeholder="https://t.me/channel/123">
+  <label>Views quantity</label>
+  <input id="qty" type="number" min="10" placeholder="Example: 100">
+  <button id="orderBtn" onclick="orderViews()">Place Order in Bot</button>
+  <div id="hint">The bot checks your balance, minimum and maximum limits, then places the order with the same rules as the Views menu.</div>
+</div>
 
-      <div class="field">
-        <label for="serviceSelect">Service Type</label>
-        <select id="serviceSelect">
-          <option value="views">Instant Views</option>
-          <option value="reactions">Instant Reactions</option>
-        </select>
-      </div>
-
-      <div class="field">
-        <label for="postLinkInput">Telegram Post Link</label>
-        <input id="postLinkInput" type="url" placeholder="https://t.me/channel_name/123" />
-      </div>
-
-      <div class="field">
-        <label for="qtyInput">Quantity</label>
-        <input id="qtyInput" type="number" min="1" step="1" value="1000" />
-        <div class="chips">
-          <button type="button" class="chip" data-qty="100">100</button>
-          <button type="button" class="chip" data-qty="500">500</button>
-          <button type="button" class="chip active" data-qty="1000">1000</button>
-          <button type="button" class="chip" data-qty="5000">5000</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="summary-box">
-      <div class="summary-row">
-        <span class="summary-key">User</span>
-        <span class="summary-val" id="sumUser">Telegram User</span>
-      </div>
-      <div class="summary-row">
-        <span class="summary-key">Service</span>
-        <span class="summary-val" id="sumService">Instant Views</span>
-      </div>
-      <div class="summary-row">
-        <span class="summary-key">Quantity</span>
-        <span class="summary-val" id="sumQty">1000</span>
-      </div>
-      <div class="summary-row">
-        <span class="summary-key">Est. Views Cost</span>
-        <span class="summary-val" id="sumCost">1000 points</span>
-      </div>
-      <div class="summary-row">
-        <span class="summary-key">Post Link</span>
-        <span class="summary-val" id="sumLink">Not set</span>
-      </div>
-    </div>
-
-    <button type="button" class="submit-btn" id="submitOrderBtn">Send Order to Bot</button>
-    <div class="feedback" id="feedbackMsg"></div>
-  </div>
-
-  <script>
-    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-    if (tg) {
-      tg.ready();
-      tg.expand();
+<script>
+  const tg = window.Telegram.WebApp;
+  tg.ready();
+  tg.expand();
+  const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
+  if (user && user.first_name) {
+    document.getElementById('hello').textContent = '👤 ' + user.first_name;
+  }
+  function go(cmd) {
+    tg.sendData(JSON.stringify({action:'cmd', cmd:cmd}));
+  }
+  function orderViews() {
+    const link = document.getElementById('link').value.trim().replace(/'/g,'');
+    const qty = document.getElementById('qty').value.trim();
+    if (!link.startsWith('http') || !qty) {
+      tg.showAlert('Enter a valid post link and quantity.');
+      return;
     }
-
-    const RATE_1K = 1000;
-    let displayName = "Telegram User";
-
-    if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
-      const u = tg.initDataUnsafe.user;
-      const fullName = [u.first_name, u.last_name].filter(Boolean).join(" ").trim();
-      displayName = fullName || (u.username ? `@${u.username}` : `User #${u.id}`);
-
-      if (u.photo_url) {
-        const logoBox = document.getElementById("logoBox");
-        logoBox.innerHTML = `<img src="${u.photo_url}" alt="Avatar" />`;
-      }
-    }
-
-    const hashStr = window.location.hash ? window.location.hash.replace(/^#/, "") : "";
-    const hashParams = new URLSearchParams(hashStr);
-    const balHash = hashParams.get("bal");
-    if (balHash && balHash.trim() !== "") {
-      document.getElementById("balanceVal").textContent = `${balHash.trim()} pts`;
-      document.getElementById("balanceNote").textContent = "Loaded from session";
-    }
-
-    document.getElementById("profileSub").textContent = `Profile: ${displayName}`;
-    document.getElementById("sumUser").textContent = displayName;
-    document.getElementById("rateVal").textContent = `${RATE_1K} / 1K`;
-
-    const serviceEl = document.getElementById("serviceSelect");
-    const linkEl = document.getElementById("postLinkInput");
-    const qtyEl = document.getElementById("qtyInput");
-    const feedbackEl = document.getElementById("feedbackMsg");
-
-    function refreshSummary() {
-      const srv = serviceEl.value;
-      const qty = parseInt(qtyEl.value, 10) || 0;
-      const link = linkEl.value.trim();
-
-      document.getElementById("sumService").textContent =
-        srv === "views" ? "Instant Views" : "Instant Reactions";
-      document.getElementById("sumQty").textContent = String(qty);
-      document.getElementById("sumLink").textContent = link || "Not set";
-
-      if (srv === "views") {
-        const cost = (qty / 1000) * RATE_1K;
-        document.getElementById("sumCost").textContent =
-          `${Number.isInteger(cost) ? cost : cost.toFixed(2)} points`;
-      } else {
-        document.getElementById("sumCost").textContent = "Calculated in bot";
-      }
-    }
-
-    serviceEl.addEventListener("change", refreshSummary);
-    linkEl.addEventListener("input", refreshSummary);
-    qtyEl.addEventListener("input", refreshSummary);
-
-    document.querySelectorAll(".chip").forEach((chip) => {
-      chip.addEventListener("click", () => {
-        document.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
-        chip.classList.add("active");
-        qtyEl.value = chip.getAttribute("data-qty");
-        refreshSummary();
-      });
-    });
-
-    document.getElementById("submitOrderBtn").addEventListener("click", () => {
-      feedbackEl.className = "feedback";
-      feedbackEl.textContent = "";
-
-      const srv = serviceEl.value;
-      const link = linkEl.value.trim();
-      const qty = parseInt(qtyEl.value, 10);
-
-      if (!link || (!link.startsWith("https://") && !link.startsWith("http://"))) {
-        feedbackEl.className = "feedback err";
-        feedbackEl.textContent = "Please enter a valid post link starting with https://";
-        return;
-      }
-
-      if (!qty || qty <= 0) {
-        feedbackEl.className = "feedback err";
-        feedbackEl.textContent = "Please enter a valid positive quantity.";
-        return;
-      }
-
-      if (!tg || typeof tg.sendData !== "function") {
-        feedbackEl.className = "feedback err";
-        feedbackEl.textContent = "Open this Mini App from the Telegram bot keyboard button.";
-        return;
-      }
-
-      const payload = JSON.stringify({
-        source: "viewspulse_mini_app",
-        service: srv,
-        link: link,
-        qty: qty
-      });
-
-      feedbackEl.className = "feedback ok";
-      feedbackEl.textContent = "Sending order data to bot...";
-      tg.sendData(payload);
-    });
-
-    refreshSummary();
-  </script>
+    tg.sendData(JSON.stringify({action:'order_views', link:link, qty:qty}));
+  }
+</script>
 </body>
 </html>
